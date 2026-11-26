@@ -6,9 +6,14 @@ pom.xml.next
 release.properties
 dependency-reduced-pom.xml
 buildNumber.properties
-.mvn/timing.properties
-# https://maven.apache.org/tools/wrapper/#Usage_with_or_without_Binary_JAR
-.mvn/wrapper/maven-wrapper.jar
+
+
+### Maven Wrapper ###
+# Ignore ad-hoc .mvn contents but keep the committed wrapper configuration.
+.mvn/*
+!.mvn/wrapper/
+.mvn/wrapper/*
+!.mvn/wrapper/maven-wrapper.properties
 
 # Eclipse m2e generated files
 # Eclipse Core
