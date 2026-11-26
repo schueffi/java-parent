@@ -1,0 +1,788 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<groupId>de.schueffi</groupId>
+	<artifactId>java-parent</artifactId>
+	<version>2026.11.1</version>
+	<packaging>pom</packaging>
+
+	<name>Parent pom</name>
+	<description>Parent POM for java based projects by schueffi. Provides default project build configuration.</description>
+	<inceptionYear>2026</inceptionYear>
+	<url>https://github.com/schueffi/java-parent</url>
+
+	<properties>
+
+		<!-- **************** -->
+		<!-- Plugins versions -->
+		<!-- **************** -->
+		<version.antrun.plugin>3.2.0</version.antrun.plugin>
+		<version.buildhelper.plugin>3.8.0</version.buildhelper.plugin>
+		<version.checkstyle.plugin>3.6.0</version.checkstyle.plugin>
+		<version.clean.plugin>3.5.0</version.clean.plugin>
+		<version.compiler.plugin>3.16.0</version.compiler.plugin>
+		<version.cyclonedx.plugin>2.9.3</version.cyclonedx.plugin>
+		<version.dependency-check.plugin>13.0.0</version.dependency-check.plugin>
+		<version.dependency-track.plugin>1.11.0</version.dependency-track.plugin>
+		<version.dependency.plugin>3.11.0</version.dependency.plugin>
+		<version.deploy.plugin>3.2.0</version.deploy.plugin>
+		<version.ear.plugin>3.4.0</version.ear.plugin>
+		<version.ejb.plugin>3.3.0</version.ejb.plugin>
+		<version.enforcer.plugin>3.7.0</version.enforcer.plugin>
+		<version.exec.plugin>3.7.0</version.exec.plugin>
+		<version.failsafe.plugin>${version.surefire}</version.failsafe.plugin>
+		<version.spotbugs-maven.plugin>4.10.5.0</version.spotbugs-maven.plugin>
+		<version.git-commit-id.plugin>10.0.1</version.git-commit-id.plugin>
+		<version.install.plugin>3.2.0</version.install.plugin>
+		<version.jar.plugin>3.5.1</version.jar.plugin>
+		<version.javadoc.plugin>3.12.0</version.javadoc.plugin>
+		<version.jxr.plugin>3.6.0</version.jxr.plugin>
+		<version.package-info.plugin>2.0.0</version.package-info.plugin>
+		<version.pir.plugin>3.9.0</version.pir.plugin><!-- maven-project-info-reports-plugins -->
+		<version.pmd.plugin>3.28.0</version.pmd.plugin>
+		<version.resources.plugin>3.5.0</version.resources.plugin>
+		<version.shade.plugin>3.6.2</version.shade.plugin>
+		<version.site.plugin>3.22.0</version.site.plugin>
+		<version.sonar-maven-plugin.plugin>5.9.0.7382</version.sonar-maven-plugin.plugin>
+		<version.source.plugin>3.4.0</version.source.plugin>
+		<version.surefire.plugin>${version.surefire}</version.surefire.plugin>
+		<version.surefire-report.plugin>${version.surefire}</version.surefire-report.plugin>
+		<version.taglist.plugin>3.3.0</version.taglist.plugin>
+		<version.war.plugin>3.5.1</version.war.plugin>
+
+		<!--  *****************  -->
+		<!--  Other versions     -->
+		<!--  *****************  -->
+		<version.checkstyle>14.4.0</version.checkstyle>
+		<version.surefire>3.6.1</version.surefire>
+
+		<!-- ************** -->
+		<!-- Build settings -->
+		<!-- ************** -->
+
+		<!-- Cross plugins settings -->
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+		<!-- maven-compiler-plugin -->
+		<maven.compiler.showDeprecation>true</maven.compiler.showDeprecation>
+		<maven.compiler.showWarnings>true</maven.compiler.showWarnings>
+		<maven.compiler.parameters>true</maven.compiler.parameters>
+		<!-- 
+			this is the target release version our code should be able to run with.
+		 	Should also default to the latest LTS at the time of publication, as we require
+			our own products to use the latest LTS in runtime.  
+		-->
+		<maven.compiler.release>25</maven.compiler.release>
+
+		<!-- maven-enforcer-plugin -->
+		<maven.min.version>3.9.11</maven.min.version>
+		<!--  
+			this should default to the latest LTS at the time of publication, 
+		  	i.e. the compiler version in use to generate the class files.
+			Must be greater or equal to maven.compiler.release
+		-->
+		<jdk.min.version>${maven.compiler.release}</jdk.min.version>
+		<insecure.repositories>ERROR</insecure.repositories>
+
+		<!-- maven-idea-plugin & maven-eclipse-plugin -->
+		<downloadSources>true</downloadSources>
+
+		<!-- if using javaee, use version 11 as default -->
+		<version.jakarta.ee.schema>11</version.jakarta.ee.schema>
+		<version.jakarta.ee>11.0.0</version.jakarta.ee>
+		<ejb.ejbVersion>4.0</ejb.ejbVersion>
+
+
+		<!-- if using lombok, use this version as default -->
+		<version.lombok>1.18.48</version.lombok>
+
+		<!-- owasp dependency-check plugin default values -->
+		<sonar.dependencyCheck.jsonReportPath>target/dependency-check-report.json</sonar.dependencyCheck.jsonReportPath>
+		<sonar.dependencyCheck.htmlReportPath>target/dependency-check-report.html</sonar.dependencyCheck.htmlReportPath>
+
+		<!-- owasp dependency-track plugin default values -->
+		<dependency-track.failOnError>true</dependency-track.failOnError>
+		<dependency-track.parentName>${project.parent.artifactId}</dependency-track.parentName>
+		<dependency-track.parentVersion>${project.parent.version}</dependency-track.parentVersion>
+		<dependency-track.updateParent>true</dependency-track.updateParent>
+		<dependency-track.updateProjectInfo>true</dependency-track.updateProjectInfo>
+
+		<!--
+		<release.version.number>${git.commit.time}.${git.commit.id.abbrev}</release.version.number>
+		-->
+
+		<!-- For reproducible builds, we need a stable output timestamp -->
+		<!-- Fixed archive timestamps; override per build with
+		-Dproject.build.outputTimestamp=$SOURCE_DATE_EPOCH. -->
+		<!--
+			<project.build.outputTimestamp>2026-01-01T00:00:00Z</project.build.outputTimestamp>
+		-->
+		<project.build.outputTimestamp>${git.commit.time}</project.build.outputTimestamp>
+
+	</properties>
+
+	<developers>
+		<developer>
+			<id>schueffi</id>
+			<name>Stefan Schüffler</name>
+		</developer>
+	</developers>
+	<licenses>
+		<license>
+			<name>Apache License 2.0</name>
+			<url>https://www.apache.org/licenses/LICENSE-2.0</url>
+		</license>
+	</licenses>
+
+	<scm child.scm.connection.inherit.append.path="false"
+		child.scm.developerConnection.inherit.append.path="false"
+		child.scm.url.inherit.append.path="false">
+		<connection>scm:git:https://github.com/schueffi/java-parent.git</connection>
+		<developerConnection>scm:git:git@github.com:schueffi/java-parent.git</developerConnection>
+		<url>https://github.com/schueffi/java-parent</url>
+	</scm>
+
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.projectlombok</groupId>
+				<artifactId>lombok</artifactId>
+				<version>${version.lombok}</version>
+				<scope>provided</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
+	<build>
+		<pluginManagement>
+			<plugins>
+				<plugin>
+					<groupId>org.openrewrite.maven</groupId>
+					<artifactId>rewrite-maven-plugin</artifactId>
+					<version>6.46.1</version>
+					<configuration>
+						<exportDatatables>true</exportDatatables>
+						<activeRecipes>
+							<recipe>org.openrewrite.staticanalysis.CommonStaticAnalysis</recipe>
+							<recipe>org.openrewrite.staticanalysis.CompareEnumsWithEqualityOperator</recipe>
+
+							<recipe>org.openrewrite.java.logging.slf4j.Slf4jBestPractices</recipe>
+							<recipe>org.openrewrite.java.logging.ChangeLombokLogAnnotation</recipe>
+							<recipe>org.openrewrite.java.logging.SystemPrintToLogging</recipe>
+
+							<recipe>org.openrewrite.java.migrate.CastArraysAsListToList</recipe>
+							<recipe>org.openrewrite.java.migrate.lang.StringRulesRecipes</recipe>
+							<recipe>org.openrewrite.java.migrate.util.JavaUtilAPIs</recipe>
+							<recipe>org.openrewrite.java.migrate.util.OptionalNotEmptyToIsPresent</recipe>
+							<recipe>org.openrewrite.java.migrate.util.OptionalNotPresentToIsEmpty</recipe>
+							<recipe>org.openrewrite.java.migrate.util.OptionalStreamRecipe</recipe>
+							<recipe>org.openrewrite.java.migrate.util.SequencedCollection</recipe>
+							<recipe>org.openrewrite.java.migrate.util.StreamFindFirst</recipe>
+							<recipe>org.openrewrite.java.migrate.util.UseEnumSetOf</recipe>
+							<recipe>org.openrewrite.java.RemoveObjectsIsNull</recipe>
+							<recipe>org.openrewrite.java.migrate.lombok.LombokValueToRecord</recipe>
+							<recipe>org.openrewrite.java.migrate.lombok.LombokValToFinalVar</recipe>
+
+							<recipe>org.openrewrite.apache.commons.codec.ApacheBase64ToJavaBase64</recipe>
+							<recipe>org.openrewrite.apache.commons.collections.UpgradeApacheCommonsCollections_3_4</recipe>
+							<recipe>org.openrewrite.apache.commons.io.ApacheCommonsFileUtilsRecipes</recipe>
+							<recipe>org.openrewrite.apache.commons.io.ApacheFileUtilsToJavaFiles</recipe>
+							<recipe>org.openrewrite.apache.commons.io.ApacheIOUtilsUseExplicitCharset</recipe>
+							<recipe>org.openrewrite.apache.commons.io.RelocateApacheCommonsIo</recipe>
+							<recipe>org.openrewrite.apache.commons.io.UseStandardCharsets</recipe>
+							<recipe>org.openrewrite.apache.commons.io.UseSystemLineSeparator</recipe>
+							<recipe>org.openrewrite.apache.commons.lang.UpgradeApacheCommonsLang_2_3</recipe>
+							<recipe>org.openrewrite.apache.commons.lang.ApacheCommonsStringUtilsRecipes</recipe>
+							<recipe>org.openrewrite.apache.commons.lang.IsNotEmptyToJdk</recipe>
+						</activeRecipes>
+					</configuration>
+					<dependencies>
+						<dependency>
+							<groupId>org.openrewrite.recipe</groupId>
+							<artifactId>rewrite-apache</artifactId>
+							<version>2.30.0</version>
+						</dependency>
+						<dependency>
+							<groupId>org.openrewrite.recipe</groupId>
+							<artifactId>rewrite-logging-frameworks</artifactId>
+							<version>3.32.0</version>
+						</dependency>
+						<dependency>
+							<groupId>org.openrewrite.recipe</groupId>
+							<artifactId>rewrite-migrate-java</artifactId>
+							<version>3.42.1</version>
+						</dependency>
+						<dependency>
+							<groupId>org.openrewrite.recipe</groupId>
+							<artifactId>rewrite-static-analysis</artifactId>
+							<version>2.41.1</version>
+						</dependency>
+					</dependencies>
+				</plugin>
+				<plugin>
+					<groupId>de.shadowhunt.maven.plugins</groupId>
+					<artifactId>package-info-maven-plugin</artifactId>
+					<version>${version.package-info.plugin}</version>
+					<executions>
+						<execution>
+							<phase>generate-sources</phase>
+							<goals>
+								<goal>package-info</goal>
+							</goals>
+						</execution>
+					</executions>
+					<configuration>
+						<packages>
+							<package>
+							</package>
+						</packages>
+						<!-- 
+						unfortunately, sonar does not analyze the packages if/when the
+						package-info.java files were generated in the target/generated-sources
+						folder. So, we have to generate them in the standard folder.
+						-->
+						<outputDirectory>${project.basedir}/src/main/java</outputDirectory>
+					</configuration>
+				</plugin>
+				<plugin>
+					<groupId>io.github.git-commit-id</groupId>
+					<artifactId>git-commit-id-maven-plugin</artifactId>
+					<version>${version.git-commit-id.plugin}</version>
+				</plugin>
+				<plugin>
+					<groupId>io.github.pmckeown</groupId>
+					<artifactId>dependency-track-maven-plugin</artifactId>
+					<version>${version.dependency-track.plugin}</version>
+				</plugin>
+				<plugin>
+					<artifactId>maven-antrun-plugin</artifactId>
+					<version>${version.antrun.plugin}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.codehaus.mojo</groupId>
+					<artifactId>build-helper-maven-plugin</artifactId>
+					<version>${version.buildhelper.plugin}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.cyclonedx</groupId>
+					<artifactId>cyclonedx-maven-plugin</artifactId>
+					<version>${version.cyclonedx.plugin}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.owasp</groupId>
+					<artifactId>dependency-check-maven</artifactId>
+					<version>${version.dependency-check.plugin}</version>
+					<configuration>
+						<skipProvidedScope>true</skipProvidedScope>
+						<formats>JSON,HTML</formats>
+						<!--
+						HTML, XML, CSV, JSON, JUNIT, SARIF, JENKINS, GITLAB, ALL
+						-->
+					</configuration>
+				</plugin>
+				<plugin>
+					<groupId>org.sonarsource.scanner.maven</groupId>
+					<artifactId>sonar-maven-plugin</artifactId>
+					<version>${version.sonar-maven-plugin.plugin}</version>
+				</plugin>
+				<plugin>
+					<artifactId>maven-checkstyle-plugin</artifactId>
+					<version>${version.checkstyle.plugin}</version>
+					<dependencies>
+						<dependency>
+							<groupId>com.puppycrawl.tools</groupId>
+							<artifactId>checkstyle</artifactId>
+							<version>${version.checkstyle}</version>
+						</dependency>
+					</dependencies>
+				</plugin>
+				<plugin>
+					<artifactId>maven-clean-plugin</artifactId>
+					<version>${version.clean.plugin}</version>
+				</plugin>
+				<plugin>
+					<artifactId>maven-compiler-plugin</artifactId>
+					<version>${version.compiler.plugin}</version>
+					<configuration>
+						<compilerArgs>
+							<arg>-Xlint:unchecked</arg>
+						</compilerArgs>
+					</configuration>
+				</plugin>
+				<plugin>
+					<artifactId>maven-dependency-plugin</artifactId>
+					<version>${version.dependency.plugin}</version>
+				</plugin>
+				<plugin>
+					<artifactId>maven-deploy-plugin</artifactId>
+					<version>${version.deploy.plugin}</version>
+				</plugin>
+				<plugin>
+					<artifactId>maven-ear-plugin</artifactId>
+					<version>${version.ear.plugin}</version>
+					<configuration>
+						<archive>
+							<manifest>
+								<addDefaultSpecificationEntries>true</addDefaultSpecificationEntries>
+								<addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+								<addBuildEnvironmentEntries>true</addBuildEnvironmentEntries>
+							</manifest>
+							<manifestEntries>
+								<Scm-Url>${project.scm.url}</Scm-Url>
+								<Scm-Connection>${project.scm.connection}</Scm-Connection>
+								<Scm-Branch>${git.branch}</Scm-Branch>
+								<Scm-Revision>${git.commit.id.abbrev}</Scm-Revision>
+								<!--
+								<Scm-Branch>${buildScmBranch}</Scm-Branch>
+								<Scm-Revision>${buildNumber}</Scm-Revision>
+								<Build-Timestamp>${build.datetime}</Build-Timestamp>
+								<Build-Timestamp>${git.build.time}</Build-Timestamp>
+								-->
+							</manifestEntries>
+						</archive>
+						<defaultLibBundleDir>lib</defaultLibBundleDir>
+						<filtering>true</filtering>
+						<skinnyModules>true</skinnyModules>
+						<version>${version.jakarta.ee.schema}</version>
+					</configuration>
+				</plugin>
+				<plugin>
+					<artifactId>maven-ejb-plugin</artifactId>
+					<version>${version.ejb.plugin}</version>
+					<configuration>
+						<archive>
+							<manifest>
+								<addDefaultSpecificationEntries>true</addDefaultSpecificationEntries>
+								<addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+								<addBuildEnvironmentEntries>true</addBuildEnvironmentEntries>
+							</manifest>
+							<manifestEntries>
+								<Scm-Url>${project.scm.url}</Scm-Url>
+								<Scm-Connection>${project.scm.connection}</Scm-Connection>
+								<Scm-Branch>${git.branch}</Scm-Branch>
+								<Scm-Revision>${git.commit.id.abbrev}</Scm-Revision>
+								<!--
+								<Scm-Branch>${buildScmBranch}</Scm-Branch>
+								<Scm-Revision>${buildNumber}</Scm-Revision>
+								<Build-Timestamp>${build.datetime}</Build-Timestamp>
+								<Build-Timestamp>${git.build.time}</Build-Timestamp>
+								-->
+							</manifestEntries>
+						</archive>
+						<ejbVersion>${ejb.ejbVersion}</ejbVersion>
+					</configuration>
+				</plugin>
+				<plugin>
+					<artifactId>maven-enforcer-plugin</artifactId>
+					<version>${version.enforcer.plugin}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.codehaus.mojo</groupId>
+					<artifactId>exec-maven-plugin</artifactId>
+					<version>${version.exec.plugin}</version>
+				</plugin>
+				<plugin>
+					<artifactId>maven-failsafe-plugin</artifactId>
+					<version>${version.failsafe.plugin}</version>
+					<configuration>
+						<trimStackTrace>false</trimStackTrace>
+						<systemPropertyVariables>
+							<java.io.tmpdir>${project.build.directory}</java.io.tmpdir>
+						</systemPropertyVariables>
+					</configuration>
+				</plugin>
+				<plugin>
+					<groupId>com.github.spotbugs</groupId>
+					<artifactId>spotbugs-maven-plugin</artifactId>
+					<version>${version.spotbugs-maven.plugin}</version>
+					<configuration>
+						<plugins>
+							<plugin>
+								<groupId>com.h3xstream.findsecbugs</groupId>
+								<artifactId>findsecbugs-plugin</artifactId>
+								<version>1.14.0</version>
+							</plugin>
+						</plugins>
+						<effort>Max</effort>
+						<threshold>Low</threshold>
+					</configuration>
+				</plugin>
+				<plugin>
+					<artifactId>maven-install-plugin</artifactId>
+					<version>${version.install.plugin}</version>
+				</plugin>
+				<plugin>
+					<artifactId>maven-jar-plugin</artifactId>
+					<version>${version.jar.plugin}</version>
+					<configuration>
+						<archive>
+							<manifest>
+								<addDefaultSpecificationEntries>true</addDefaultSpecificationEntries>
+								<addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+								<addBuildEnvironmentEntries>true</addBuildEnvironmentEntries>
+							</manifest>
+							<manifestEntries>
+								<Scm-Url>${project.scm.url}</Scm-Url>
+								<Scm-Connection>${project.scm.connection}</Scm-Connection>
+								<Scm-Branch>${git.branch}</Scm-Branch>
+								<Scm-Revision>${git.commit.id.abbrev}</Scm-Revision>
+								<!--
+								<Scm-Branch>${buildScmBranch}</Scm-Branch>
+								<Scm-Revision>${buildNumber}</Scm-Revision>
+								<Build-Timestamp>${build.datetime}</Build-Timestamp>
+								<Build-Timestamp>${git.build.time}</Build-Timestamp>
+								-->
+							</manifestEntries>
+						</archive>
+					</configuration>
+				</plugin>
+				<plugin>
+					<artifactId>maven-javadoc-plugin</artifactId>
+					<version>${version.javadoc.plugin}</version>
+				</plugin>
+				<plugin>
+					<artifactId>maven-jxr-plugin</artifactId>
+					<version>${version.jxr.plugin}</version>
+				</plugin>
+				<plugin>
+					<artifactId>maven-pmd-plugin</artifactId>
+					<version>${version.pmd.plugin}</version>
+				</plugin>
+				<plugin>
+					<artifactId>maven-project-info-reports-plugin</artifactId>
+					<version>${version.pir.plugin}</version>
+				</plugin>
+				<plugin>
+					<artifactId>maven-resources-plugin</artifactId>
+					<version>${version.resources.plugin}</version>
+				</plugin>
+				<plugin>
+					<artifactId>maven-shade-plugin</artifactId>
+					<version>${version.shade.plugin}</version>
+				</plugin>
+				<plugin>
+					<artifactId>maven-site-plugin</artifactId>
+					<version>${version.site.plugin}</version>
+				</plugin>
+				<plugin>
+					<artifactId>maven-source-plugin</artifactId>
+					<version>${version.source.plugin}</version>
+				</plugin>
+				<plugin>
+					<artifactId>maven-surefire-plugin</artifactId>
+					<version>${version.surefire.plugin}</version>
+					<configuration>
+						<trimStackTrace>false</trimStackTrace>
+						<systemPropertyVariables>
+							<java.io.tmpdir>${project.build.directory}</java.io.tmpdir>
+						</systemPropertyVariables>
+					</configuration>
+				</plugin>
+				<plugin>
+					<artifactId>maven-surefire-report-plugin</artifactId>
+					<version>${version.surefire-report.plugin}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.codehaus.mojo</groupId>
+					<artifactId>taglist-maven-plugin</artifactId>
+					<version>${version.taglist.plugin}</version>
+					<configuration>
+						<tagListOptions>
+							<tagClasses>
+								<tagClass>
+									<displayName>Documentation Work</displayName>
+									<tags>
+										<tag>
+											<matchString>DOCUMENT_ME</matchString>
+											<matchType>exact</matchType>
+										</tag>
+										<tag>
+											<matchString>NOT_YET_DOCUMENTED</matchString>
+											<matchType>exact</matchType>
+										</tag>
+									</tags>
+								</tagClass>
+								<tagClass>
+									<displayName>Code Work</displayName>
+									<tags>
+										<tag>
+											<matchString>XXX</matchString>
+											<matchType>ignoreCase</matchType>
+										</tag>
+										<tag>
+											<matchString>FIXME</matchString>
+											<matchType>ignoreCase</matchType>
+										</tag>
+										<tag>
+											<matchString>@todo</matchString>
+											<matchType>exact</matchType>
+										</tag>
+										<tag>
+											<matchString>TODO</matchString>
+											<matchType>ignoreCase</matchType>
+										</tag>
+									</tags>
+								</tagClass>
+							</tagClasses>
+						</tagListOptions>
+					</configuration>
+				</plugin>
+				<plugin>
+					<artifactId>maven-war-plugin</artifactId>
+					<version>${version.war.plugin}</version>
+					<configuration>
+						<archive>
+							<manifest>
+								<addDefaultSpecificationEntries>true</addDefaultSpecificationEntries>
+								<addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+								<addBuildEnvironmentEntries>true</addBuildEnvironmentEntries>
+							</manifest>
+							<manifestEntries>
+								<Scm-Url>${project.scm.url}</Scm-Url>
+								<Scm-Branch>${git.branch}</Scm-Branch>
+								<Scm-Connection>${project.scm.connection}</Scm-Connection>
+								<Scm-Revision>${git.commit.id.abbrev}</Scm-Revision>
+								<!--
+								<Scm-Branch>${buildScmBranch}</Scm-Branch>
+								<Scm-Revision>${buildNumber}</Scm-Revision>
+								<Build-Timestamp>${build.datetime}</Build-Timestamp>
+								<Build-Timestamp>${git.build.time}</Build-Timestamp>
+								-->
+							</manifestEntries>
+						</archive>
+					</configuration>
+				</plugin>
+			</plugins>
+		</pluginManagement>
+		<plugins>
+			<!--  Set properties containing the scm revision  -->
+			<plugin>
+				<groupId>io.github.git-commit-id</groupId>
+				<artifactId>git-commit-id-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>get-the-git-infos</id>
+						<goals>
+							<goal>revision</goal>
+						</goals>
+					</execution>
+				</executions>
+				<configuration>
+					<verbose>true</verbose>
+					<failOnNoGitDirectory>false</failOnNoGitDirectory>
+					<includeOnlyProperties>
+						<includeOnlyProperty>^git.branch$</includeOnlyProperty>
+						<includeOnlyProperty>^git.commit.time$</includeOnlyProperty>
+						<includeOnlyProperty>^git.commit.id.(abbrev|full)$</includeOnlyProperty>
+					</includeOnlyProperties>
+					<dateFormat>yyyy-MM-dd'T'HH:mm:ss'Z'</dateFormat>
+					<commitIdGenerationMode>full</commitIdGenerationMode>
+				</configuration>
+			</plugin>
+			<!--  Check for the minimum version of Java and Maven.  Runs during the validate phase.  -->
+			<plugin>
+				<artifactId>maven-enforcer-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>enforce-https-repositories</id>
+						<goals>
+							<goal>enforce</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<bannedRepositories>
+									<message>To build this project, don't use maven repositories
+										over HTTP. Please use HTTPS in your settings.xml or run the
+										build with property insecure.repositories=WARN</message>
+									<level>${insecure.repositories}</level>
+									<bannedRepositories>
+										<bannedRepository>http://*</bannedRepository>
+									</bannedRepositories>
+									<bannedPluginRepositories>
+										<bannedPluginRepository>http://*</bannedPluginRepository>
+									</bannedPluginRepositories>
+								</bannedRepositories>
+							</rules>
+						</configuration>
+					</execution>
+					<execution>
+						<id>enforce-java-version-target</id>
+						<goals>
+							<goal>enforce</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<requireJavaVersion>
+									<message>To build this project JDK ${maven.compiler.release} (or
+										greater) is required (maven.compiler.release). Please
+										install it.</message>
+									<version>${maven.compiler.release}</version>
+								</requireJavaVersion>
+							</rules>
+						</configuration>
+					</execution>
+					<execution>
+						<id>enforce-java-version</id>
+						<goals>
+							<goal>enforce</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<requireJavaVersion>
+									<message>To build this project JDK ${jdk.min.version} (or
+										greater) is required. Please install it.</message>
+									<version>${jdk.min.version}</version>
+								</requireJavaVersion>
+							</rules>
+						</configuration>
+					</execution>
+					<execution>
+						<id>enforce-maven-version</id>
+						<goals>
+							<goal>enforce</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<requireMavenVersion>
+									<message>To build this project Maven ${maven.min.version} (or
+										greater) is required. Please install it.</message>
+									<version>${maven.min.version}</version>
+								</requireMavenVersion>
+							</rules>
+						</configuration>
+					</execution>
+					<execution>
+						<id>no-duplicate-declared-dependencies</id>
+						<goals>
+							<goal>enforce</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<banDuplicatePomDependencyVersions>
+									<message>You have at least one dependency (version) declared
+										more than once in your pom.xml. Please fix this first.</message>
+								</banDuplicatePomDependencyVersions>
+							</rules>
+						</configuration>
+					</execution>
+					<execution>
+						<id>require-upper-bound-dependencies</id>
+						<goals>
+							<goal>enforce</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<requireUpperBoundDeps>
+									<message>A transitive dependency resolves to an older version
+										than one declared elsewhere in the dependency tree. Please
+										align the versions.</message>
+								</requireUpperBoundDeps>
+							</rules>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<!--  Attach source jar to all builds.  Runs during the package phase. -->
+			<plugin>
+				<artifactId>maven-source-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>attach-sources</id>
+						<goals>
+							<goal>jar-no-fork</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<!--  Attach javadoc jar to all builds.  Runs during the package phase. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-javadoc-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>attach-javadocs</id>
+						<goals>
+							<goal>jar</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+
+	<reporting>
+		<plugins>
+			<plugin>
+				<artifactId>maven-project-info-reports-plugin</artifactId>
+				<!--
+				<reportSets>
+					<reportSet>
+						<reports>
+								ci-management, dependencies, dependency-convergence, dependency-info, dependency-management,
+				distribution-management, help, index, issue-management, licenses, mailing-lists,
+				modules, plugin-management, plugins, scm, summary, team
+						</reports>
+					</reportSet>
+				</reportSets>
+				-->
+			</plugin>
+			<plugin>
+				<artifactId>maven-surefire-report-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<artifactId>maven-jxr-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<artifactId>maven-javadoc-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<artifactId>maven-pmd-plugin</artifactId>
+				<configuration>
+					<excludes>
+						<exclude>**/target/**/*.java</exclude>
+					</excludes>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>taglist-maven-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<groupId>com.github.spotbugs</groupId>
+				<artifactId>spotbugs-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</reporting>
+
+	<profiles>
+		<profile>
+			<!--  Generates SBOM. Skip profile with '-DskipSBOM', or skip cyclonedx with '-Dcyclonedx.skip=true' -->
+			<id>sbom</id>
+			<activation>
+				<property>
+					<name>!skipSBOM</name>
+				</property>
+			</activation>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.cyclonedx</groupId>
+						<artifactId>cyclonedx-maven-plugin</artifactId>
+						<executions>
+							<execution>
+								<phase>package</phase>
+								<goals>
+									<goal>makeAggregateBom</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
+</project>
