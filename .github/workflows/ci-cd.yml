@@ -1,0 +1,133 @@
+name: Java CI/CD & DevSecOps Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  schedule:
+    # runs every Sunday at 3am, to find new CVEs even without code changes
+    - cron: '0 3 * * 0'
+
+permissions:
+  contents: read
+  security-events: write # Required to upload SARIF results to GitHub Security tab
+  id-token: write        # Required for build provenance attestation
+  attestations: write    # Required for build provenance attestation
+  packages: write        # Required if publishing to GitHub Packages
+
+jobs:
+  semgrep:
+    name: semgrep-oss/scan
+    runs-on: ubuntu-latest
+
+    container:
+      # A Docker image with Semgrep installed. Do not change this.
+      image: semgrep/semgrep
+
+    # Skip any PR created by dependabot to avoid permission issues:
+    if: (github.actor != 'dependabot[bot]')
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v6
+
+      # Run the "semgrep scan" command on the command line of the docker image.
+      - name: Java Static Analysis (Semgrep)
+        run: semgrep scan --config auto
+
+  secret-and-code-scan:
+    name: Secrets & Java SAST
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Imprtant for Gitleaks, to also check the Git-History
+
+#      - name: Secret Scan (Gitleaks)
+#        uses: gitleaks/gitleaks-action@v2
+#        env:
+#          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+#      - name: Java Static Analysis (Semgrep)
+#        uses: returntocorp/semgrep-action@v1
+#        with:
+#          config: >-
+#            p/java
+#            p/owasp-top-ten
+#            p/secrets
+
+
+  build-test-sbom:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Java 25 (incl. Maven Cache)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: maven
+
+      # Initialize CodeQL (SAST)
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: java-kotlin    
+
+      # Build, Test, and Generate CycloneDX SBOM
+      - name: Build, Verify & Generate SBOM
+        run: ./mvnw -B clean verify org.cyclonedx:cyclonedx-maven-plugin:makeAggregateBom
+
+      # Finish CodeQL Analysis
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+
+
+#      - name: Upload SBOM to OWASP Dependency-Track
+#        if: github.ref == 'refs/heads/main'
+#        uses: DependencyTrack/gh-upload-sbom@v3
+#        with:
+#          serverHostname: ${{ secrets.DTRACK_HOST }}
+#          apiKey: ${{ secrets.DTRACK_API_KEY }}
+#          projectName: ${{ github.event.repository.name }}
+#          projectVersion: ${{ github.sha }}
+#          bomFilename: target/bom.xml
+#          autoCreate: true
+
+      # Scan Filesystem, Dependencies & Secrets with Trivy
+      - name: Run Trivy Vulnerability & Secret Scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          scanners: 'vuln,secret,misconfig'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+          severity: 'CRITICAL,HIGH'
+          exit-code: '1' # Fails the build if HIGH/CRITICAL issues are found
+
+      - name: Upload Trivy results to GitHub Security
+#        if: always()
+        if: github.ref == 'refs/heads/main'
+#        uses: ://github.com
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: 'trivy-results.sarif'
+
+      # Attest JAR & SBOM Provenance (Supply Chain Security)
+      - name: Attest Build Provenance
+        if: github.ref == 'refs/heads/main'
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            target/*.jar
+            target/bom.json
+
+#      - name: Publish Package
+#        if: github.ref == 'refs/heads/main'
+#        run: ./mvnw -B deploy -DskipTests
+
