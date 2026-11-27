@@ -30,7 +30,7 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       # Run the "semgrep scan" command on the command line of the docker image.
       - name: Java Static Analysis (Semgrep)
@@ -41,12 +41,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0 # Imprtant for Gitleaks, to also check the Git-History
 
 #      - name: Secret Scan (Gitleaks)
-#        uses: gitleaks/gitleaks-action@v2
+#        uses: gitleaks/gitleaks-action@v3
 #        env:
 #          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -63,28 +63,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Java 25 (incl. Maven Cache)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           java-version: '25'
           distribution: 'temurin'
           cache: maven
 
-      # Initialize CodeQL (SAST)
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3
-        with:
-          languages: java-kotlin    
+# pure pom repo, no source code here
+#      # Initialize CodeQL (SAST)
+#      - name: Initialize CodeQL
+#        uses: github/codeql-action/init@v3
+#        with:
+#          languages: java-kotlin    
 
       # Build, Test, and Generate CycloneDX SBOM
       - name: Build, Verify & Generate SBOM
         run: ./mvnw -B clean verify org.cyclonedx:cyclonedx-maven-plugin:makeAggregateBom
 
-      # Finish CodeQL Analysis
-      - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v3
+#      # Finish CodeQL Analysis
+#      - name: Perform CodeQL Analysis
+#        uses: github/codeql-action/analyze@v3
 
 
 #      - name: Upload SBOM to OWASP Dependency-Track
